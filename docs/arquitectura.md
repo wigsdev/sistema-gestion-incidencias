@@ -100,7 +100,7 @@ sistema-gestion/
 └── README.md
 ```
 
-> **Separación `app.js` / `server.js`:** `app.js` exporta la instancia (o factory `createApp`) de Express sin ejecutar `app.listen()`. Esto permite que Supertest ejecute todas las pruebas en memoria sin abrir puertos ni depender de un servidor corriendo (`RF-11`).
+> **Separación `app.js` / `server.js`:** `app.js` exporta la fábrica `crearApp({ storageDir })` de Express sin ejecutar `app.listen()`. Esto permite que Supertest ejecute todas las pruebas en memoria sin abrir puertos ni depender de un servidor corriendo (`RF-11`).
 
 ---
 
@@ -146,9 +146,9 @@ Para cumplir `RF-08.01`–`RF-08.10` y el **Criterio 3 (2.0 pts)** de la rúbric
   - En **producción (Railway):** apuntar al punto de montaje del **Railway Volume** (`/data/storage` con volumen montado en `/data`), configurando el healthcheck del servicio en `/health`.
 - **Auto-inicialización (`RF-08.01`):** si el directorio o el archivo `.json` no existen, `jsonStore` crea el directorio recursivamente (`mkdir(..., { recursive: true })`) e inicializa el archivo con `[]`.
 - **Control de concurrencia (`RF-08.10`):**
-  - Cola de promesas por archivo (`Map<string, Promise>`) que serializa operaciones de escritura (`update(fileName, mutatorFn)`), aislando rechazos previos (`prev.catch(() => {}).then(...)`) para evitar *deadlocks* tras un error de negocio.
-  - **Escritura atómica:** serializar con `JSON.stringify(data, null, 2)` en un archivo temporal dentro del **mismo `STORAGE_DIR`** (`<archivo>.<uuid>.tmp`, nunca en `os.tmpdir()` para evitar `EXDEV` en volúmenes de Railway) y reemplazar mediante `fs.rename`.
-- **Inyección de `STORAGE_DIR` (sin singletons bloqueados):** `createApp({ storageDir })` construye `createJsonStore(storageDir)` y lo inyecta en repositorios/servicios para garantizar 100% de aislamiento entre suites de pruebas paralelas.
+  - Cola de promesas por archivo (`Map<string, Promise>`) que serializa operaciones de escritura (`actualizar(nombreArchivo, mutador)`), aislando rechazos previos (`anterior.catch(() => {}).then(tarea)`) para evitar *deadlocks* tras un error de negocio.
+  - **Escritura atómica:** serializar con `JSON.stringify(datos, null, 2)` en un archivo temporal dentro del **mismo `STORAGE_DIR`** (`<archivo>.<uuid>.tmp`, nunca en `os.tmpdir()` para evitar `EXDEV` en volúmenes de Railway) y reemplazar mediante `fs.rename`.
+- **Inyección de `STORAGE_DIR` (sin singletons bloqueados):** `crearApp({ storageDir })` construye `crearAlmacenJson(storageDir)` y lo inyecta en `crearRepositorios(almacen)` y servicios para garantizar 100% de aislamiento entre suites de pruebas paralelas.
 
 ---
 
@@ -160,7 +160,7 @@ Para cumplir `RF-08.01`–`RF-08.10` y el **Criterio 3 (2.0 pts)** de la rúbric
 - **Verificación de cuenta activa en cada petición (`RF-02.08`):** `auth.middleware.js` valida la firma/expiración del JWT y consulta `users.repository.js` para confirmar que el usuario existe y sigue con `activo === true`. Si fue desactivado tras emitir el token, responde `401 Unauthorized`.
 - **Bootstrap del primer `admin`:** como `POST /api/auth/register` solo permite registrar rol `usuario` (`RF-01.07`), `src/utils/seed.js` verifica al arrancar si existe al menos un usuario `admin`; si no existe y están definidas `ADMIN_EMAIL` y `ADMIN_PASSWORD`, lo crea de forma idempotente.
 - **Prevención de *Mass Assignment* y fugas:**
-  - `sanitizeUser(user)` elimina `password` en toda respuesta HTTP (`RF-02.09`, `RF-10.09`).
+  - `sanitizarUsuario(usuario)` elimina `password` en toda respuesta HTTP (`RF-02.09`, `RF-10.09`).
   - Los esquemas Zod de registro y edición de perfil nunca aceptan `rol` ni `activo` para usuarios no administradores (`Condición 2`).
 - **Cabeceras y abuso:** `app.set('trust proxy', 1)` (obligatorio detrás del proxy inverso de Railway), `helmet()`, `cors()` configurado por `CORS_ORIGIN`, `morgan()` para logs HTTP, `express.json({ limit: '100kb' })` y `express-rate-limit` (límite general + límite estricto en `/api/auth/login`).
 

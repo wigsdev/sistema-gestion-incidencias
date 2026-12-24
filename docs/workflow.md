@@ -16,10 +16,11 @@ Este documento centraliza el marco operativo, las reglas técnicas innegociables
 3. **Aislamiento estricto de `.reference/`:**
    - La carpeta `.reference/` existe únicamente para almacenar proyectos de muestra, archivos de referencia local y utilidades administrativas que no deben subirse al repositorio (como `.reference/scripts/create_github_issues.py`).
    - Está excluida en `.gitignore`. **Nunca** debe incluirse en commits ni almacenar código fuente o documentación oficial del proyecto.
-4. **Arquitectura por Capas:**
+4. **Arquitectura por Capas y Convención de Idioma:**
    - Prohibido concentrar la aplicación en un único `server.js` o `index.js`.
    - Mantener separación estricta: `routes` → `controllers` → `services` → `repositories` (+ `middlewares`, `schemas`, `config`, `utils`).
-   - Los controladores nunca leen ni escriben archivos JSON directamente; toda persistencia pasa por `repositories` y el motor de almacenamiento concurrente (`jsonStore`).
+   - Los controladores nunca leen ni escriben archivos JSON directamente; toda persistencia pasa por `repositories` y el motor de almacenamiento concurrente (`crearAlmacenJson`).
+   - **Código legible en español:** funciones, variables internas y métodos de repositorios/servicios se nombran en español (`generarId`, `crearAlmacenJson`, `listarTodos`, `buscarPorId`, `crear`, `actualizar`, `eliminar`, `crearApp`, `sanitizarUsuario`), manteniendo en inglés únicamente las rutas REST, nombres de archivos y campos definidos en [docs/proyecto.md](proyecto.md).
 5. **Seguridad y Secretos:**
    - Variables sensibles únicamente en `.env` (ignorado en Git); toda variable requerida se documenta sin valores reales en `.env.example` y se valida al arrancar en `src/config/env.js`.
    - Nunca almacenar contraseñas en texto plano ni devolver hashes en respuestas HTTP.

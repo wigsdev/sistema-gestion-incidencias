@@ -69,7 +69,7 @@ Las tareas se publican en GitHub **sin persona asignada por defecto**. Cada inte
   - [ ] Usa módulos nativos `node:fs/promises`, `node:path`, `node:url`, `node:crypto`.
   - [ ] Crea automáticamente `STORAGE_DIR` y los archivos JSON (`users.json`, `categories.json`, `incidents.json`, `history.json`) con `[]` si no existen.
   - [ ] Serializa escrituras por archivo con cola de promesas (aislando rechazos previos con `.catch(() => {})` para evitar *deadlocks*) y escritura atómica (`.tmp` dentro del mismo `STORAGE_DIR` + `rename`).
-  - [ ] Exporta fábricas inyectables (`createJsonStore(storageDir)` y `createRepositories(store)`) con operaciones CRUD asíncronas (`findAll`, `findById`, `create`, `update`, `remove`) sin exponer acceso directo a archivos a los controladores.
+  - [ ] Exporta fábricas inyectables en español (`crearAlmacenJson(directorio)` y `crearRepositorios(almacen)`) con CRUD asíncrono (`listarTodos`, `buscarPorId`, `crear`, `actualizar`, `eliminar`) sin exponer acceso directo a archivos a los controladores.
   - [ ] Incluye pruebas unitarias progresivas (`tests/unit/json-store.test.js`) validando auto-creación y escrituras concurrentes con `Promise.all` en directorio temporal.
 
 #### T-03 — Core Express 5, `AppError`, Validación Zod 4 y Endpoint `/health`
@@ -81,7 +81,7 @@ Las tareas se publican en GitHub **sin persona asignada por defecto**. Cada inte
   - [ ] `validate.middleware.js` valida `body`, `params` y `query` con Zod 4 guardando el resultado en `req.validated` (compatible con Express 5).
   - [ ] `not-found.middleware.js` responde `404` JSON consistente para rutas inexistentes.
   - [ ] `error.middleware.js` diferencia `SyntaxError` de `express.json()` (`400`), `ZodError` (`422`), `AppError` y errores inesperados (`500` sin filtrar información sensible).
-  - [ ] `GET /health` responde `200` con estado del servicio, `uptime` (`node:os`/`process`) y timestamp; `createApp({ storageDir })` en `app.js` separado de `server.js` con `express.json({ limit: '100kb' })`.
+  - [ ] `GET /health` responde `200` con estado del servicio, `uptime` (`node:os`/`process`) y timestamp; `crearApp({ storageDir })` en `app.js` separado de `server.js` con `express.json({ limit: '100kb' })`.
   - [ ] Incluye prueba base (`tests/integration/health.test.js`) validando `/health` (`200`) y ruta inexistente (`404` JSON).
 
 #### T-04 — Seguridad HTTP Base (Helmet, CORS, Morgan, Rate Limiting)

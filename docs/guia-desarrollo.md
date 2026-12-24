@@ -33,19 +33,20 @@ Manual operativo breve para que los **3 a 4 integrantes** trabajen en paralelo c
 
 ### Inyección de `STORAGE_DIR` (sin singletons globales en repositorios)
 Para garantizar que cada prueba use su propio directorio temporal `fs.mkdtemp` sin tocar `./storage`:
-- `src/utils/json-store.js` exporta una fábrica `createJsonStore(storageDir)` (nunca lee `STORAGE_DIR` una sola vez al importar).
-- La cola de escrituras por archivo **debe aislar rechazos previos** (`prev.catch(() => {}).then(...)`) para no bloquearse tras un error, y el archivo `.tmp` debe crearse dentro del mismo `storageDir` (evita `EXDEV` en Railway).
-- `createApp({ storageDir })` en `src/app.js` construye el store, repositorios, servicios y rutas con ese `storageDir`.
+- `src/utils/json-store.js` exporta una fábrica `crearAlmacenJson(directorio)` (nunca lee `STORAGE_DIR` una sola vez al importar).
+- La cola de escrituras por archivo **debe aislar rechazos previos** (`anterior.catch(() => {}).then(tarea)`) para no bloquearse tras un error, y el archivo `.tmp` debe crearse dentro del mismo `directorio` (evita `EXDEV` en Railway).
+- `crearApp({ storageDir })` en `src/app.js` construye el almacén (`crearAlmacenJson`), repositorios (`crearRepositorios`), servicios y rutas con ese `storageDir`.
 - En `NODE_ENV=test`, `src/config/env.js` provee un `JWT_SECRET` por defecto para que `pnpm test` funcione sin `.env`.
 
-### Nombres Estándar en Repositorios (`src/repositories/*.repository.js`)
-Para evitar inconsistencias entre módulos, todos los repositorios exponen la misma convención base:
-- `findAll()` → `Promise<Array>`
-- `findById(id)` → `Promise<Object | null>`
-- `create(record)` → `Promise<Object>`
-- `update(id, patch)` → `Promise<Object | null>`
-- `remove(id)` → `Promise<boolean>`
-- Consultas específicas por dominio: `findByEmail(email)`, `findByName(nombre)`, `findByIncidentId(incidenciaId)`, etc.
+### Convención de Idioma y Nombres Estándar en Repositorios (`src/repositories/*.repository.js`)
+- **Idioma del código:** nombres de funciones, variables internas y métodos de repositorios/servicios se escriben en **español claro** para facilitar la comprensión y sustentación del equipo. Se conservan en inglés únicamente las rutas HTTP (`/api/users`, `/api/incidents`, `/health`), nombres de archivos y campos exigidos por [docs/proyecto.md](proyecto.md) (`id`, `email`, `password`, `createdAt`, `updatedAt`, `resolvedAt`, `page`, `limit`).
+- Todos los repositorios exponen la misma convención base:
+  - `listarTodos()` → `Promise<Array>`
+  - `buscarPorId(id)` → `Promise<Object | null>`
+  - `crear(registro)` → `Promise<Object>`
+  - `actualizar(id, cambios)` → `Promise<Object | null>`
+  - `eliminar(id)` → `Promise<boolean>`
+  - Consultas específicas por dominio: `buscarPorEmail(email)`, `buscarPorNombre(nombre)`, `buscarPorIncidenciaId(incidenciaId)`, etc.
 
 ### Validación con Zod 4 en Express 5 (`req.validated`)
 En Express 5, `req.query` es un *getter* de solo lectura. **Nunca** hagas `req.query = parsed`. El middleware `validate` deposita los datos validados en `req.validated`:
@@ -74,7 +75,7 @@ Lanza `AppError` desde `services/` o `middlewares/` con códigos consistentes:
 - **Éxito:** `res.status(200).json({ success: true, data })` (o `201` al crear, `204` sin cuerpo al eliminar).
 - **Éxito paginado:** `res.status(200).json({ success: true, data, pagination: { page, limit, total, totalPages } })`.
 - **Error (centralizado en `error.middleware.js`):** `{ success: false, error: { code, message, details } }`.
-- **Sanitización:** pasar siempre todo usuario saliente por `sanitizeUser(user)` para eliminar `password`.
+- **Sanitización:** pasar siempre todo usuario saliente por `sanitizarUsuario(usuario)` para eliminar `password`.
 
 ---
 
@@ -97,7 +98,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import request from 'supertest';
-import { createApp } from '../src/app.js';
+import { crearApp } from '../src/app.js';
 
 describe('Ejemplo de suite aislada', () => {
   let tmpDir;
@@ -105,7 +106,7 @@ describe('Ejemplo de suite aislada', () => {
 
   beforeEach(async () => {
     tmpDir = await mkdtemp(path.join(os.tmpdir(), 'soporte-test-'));
-    app = createApp({ storageDir: tmpDir });
+    app = crearApp({ storageDir: tmpDir });
   });
 
   afterEach(async () => {
