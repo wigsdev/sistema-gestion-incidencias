@@ -1,7 +1,11 @@
 import { Router } from "express";
 import os from "node:os";
+import { crearControladorAuth } from "../controllers/auth.controller.js";
+import { crearMiddlewareAuth } from "../middlewares/auth.middleware.js";
+import { crearServicioAuth } from "../services/auth.service.js";
+import { crearRouterAuth } from "./auth.routes.js";
 
-export function crearRouterRaiz(_dependencias = {}) {
+export function crearRouterRaiz({ repositorios, env, limitadorLogin }) {
   const router = Router();
 
   router.get("/health", (_req, res) => {
@@ -16,7 +20,21 @@ export function crearRouterRaiz(_dependencias = {}) {
     });
   });
 
-  // Aquí montaremos /api/auth, /api/users, /api/categories, /api/incidents, /api/statistics
+  const autenticar = crearMiddlewareAuth({
+    repoUsuarios: repositorios.usuarios,
+    jwtSecret: env.JWT_SECRET,
+  });
+
+  const servicioAuth = crearServicioAuth({
+    repoUsuarios: repositorios.usuarios,
+    env,
+  });
+  const controladorAuth = crearControladorAuth(servicioAuth);
+
+  router.use(
+    "/api/auth",
+    crearRouterAuth({ controladorAuth, autenticar, limitadorLogin }),
+  );
 
   return router;
 }
