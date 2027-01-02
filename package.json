@@ -1,6 +1,6 @@
 {
   "name": "sistema-gestion-incidencias",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "API REST para el sistema de gestión de incidencias y soporte técnico con Node.js 24, Express 5 y persistencia en archivos JSON.",
   "type": "module",
   "private": true,

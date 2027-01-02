@@ -114,9 +114,23 @@ Configura `.env` a partir de [.env.example](.env.example):
 
 ## Despliegue (Railway)
 
-- Despliegue automático desde la rama `main` con detección nativa de Node.js 24 y `pnpm`.
-- **Persistencia real:** montar un **Railway Volume** en `/data` y configurar `STORAGE_DIR=/data/storage`.
+El servicio está desplegado en **Railway** con detección nativa de Node.js 24 y `pnpm`, y persiste sus datos en un **Railway Volume** real.
+
+### Configuración de despliegue (`railway.json`)
+
+- **Runtime:** Node.js 24 + `pnpm` (detección nativa de Railway).
+- **Comando de arranque:** `pnpm start`.
 - **Healthcheck:** `GET /health`.
+- **Volumen persistente:** `railway.json` declara `deploy.requiredMountPath: "/data"`, de modo que Railway exige un **Railway Volume** montado en `/data` (crearlo y adjuntarlo en el dashboard, p. ej. volumen `storage` → `/data`). Junto con la variable de entorno `STORAGE_DIR=/data/storage`, los archivos JSON (`users.json`, `categories.json`, `incidents.json`, `history.json`) se guardan en el volumen y sobreviven a reinicios y redeploys del servicio.
+
+### Persistencia
+
+Gracias al volumen montado en `/data` y a `STORAGE_DIR=/data/storage`, los datos creados por la API (usuarios, categorías, incidencias e historial) se conservan después de un reinicio o redeploy del servicio en Railway.
+
+### URL pública
+
+El servicio está disponible públicamente en Railway. Consulta la URL asignada en el dashboard de Railway y úsala para consumir los endpoints (`GET /health`, `GET /api/docs`, etc.).
+
 
 ---
 
