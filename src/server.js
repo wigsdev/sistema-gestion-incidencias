@@ -1,8 +1,11 @@
 import { crearApp } from "./app.js";
 import { getEnv } from "./config/env.js";
+import { asegurarAdminInicial } from "./utils/seed.js";
 
 const env = getEnv();
-const app = crearApp({ storageDir: env.STORAGE_DIR });
+const app = crearApp({ storageDir: env.STORAGE_DIR, env });
+
+await asegurarAdminInicial(app.locals.repositorios.usuarios, env);
 
 app.listen(env.PORT, (error) => {
   if (error) {

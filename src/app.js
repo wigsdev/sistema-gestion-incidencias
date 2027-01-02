@@ -39,7 +39,8 @@ export function crearApp(opciones = {}) {
   // 3. Capas de persistencia y rutas
   const almacen = crearAlmacenJson(directorio);
   const repositorios = crearRepositorios(almacen);
-  app.use(crearRouterRaiz({ repositorios, limitadorLogin }));
+  app.locals.repositorios = repositorios;
+  app.use(crearRouterRaiz({ repositorios, env, limitadorLogin }));
 
   // 4. 404 y manejo centralizado de errores
   app.use(rutaNoEncontrada);
